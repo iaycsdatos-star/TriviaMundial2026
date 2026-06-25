@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Mundial 2026</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+    <div class="quiz-container" id="quiz">
+        <div class="quiz-header">
+            <h1>🏆 Trivia Mundial 2026 ⚽</h1>
+            <div class="progress" id="progress">Pregunta 1 de 10</div>
+        </div>
+        
+        <div class="quiz-body">
+            <h2 id="question-text">Cargando pregunta...</h2>
+            <div class="options-container" id="options-box">
+                </div>
+        </div>
+
+        <div class="quiz-footer">
+            <button id="btn-next" disabled>Siguiente Pregunta ➡️</button>
+        </div>
+    </div>
+
+    <div class="quiz-container hidden" id="result-screen">
+        <h2>📊 ¡Trivia Finalizada!</h2>
+        <p class="score-text" id="score-report"></p>
+        <button onclick="reiniciarTrivia()">Intentar de nuevo 🔄</button>
+    </div>
+
+    <script src="conexion.js"></script>
+    <script>
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOptionIndex = null;
+
+        const questionText = document.getElementById('question-text');
+        const optionsBox = document.getElementById('options-box');
+        const btnNext = document.getElementById('btn-next');
+        const progressText = document.getElementById('progress');
+        const quizScreen = document.getElementById('quiz');
+        const resultScreen = document.getElementById('result-screen');
+        const scoreReport = document.getElementById('score-report');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizScreen.classList.remove('hidden');
+            resultScreen.classList.add('hidden');
+            
+            // Verificación por si el archivo no se llama exactamente conexion.js
+            if (typeof triviaData === 'undefined') {
+                questionText.innerText = "Error: No se pudo cargar el archivo 'conexion.js'. Asegúrate de que esté en la misma carpeta.";
+                return;
+            }
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            let currentQuestion = triviaData[currentQuestionIndex];
+            
+            progressText.innerText = `Pregunta ${currentQuestionIndex + 1} de ${triviaData.length}`;
+            questionText.innerText = currentQuestion.pregunta;
+
+            currentQuestion.opciones.forEach((opcion, index) => {
+                const button = document.createElement('button');
+                button.innerText = opcion;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => selectOption(button, index));
+                optionsBox.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            selectedOptionIndex = null;
+            btnNext.disabled = true;
+            optionsBox.innerHTML = '';
+        }
+
+        function selectOption(button, index) {
+            const buttons = optionsBox.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            
+            button.classList.add('selected');
+            selectedOptionIndex = index;
+            btnNext.disabled = false;
+        }
+
+        btnNext.addEventListener('click', () => {
+            const correctAnswer = triviaData[currentQuestionIndex].correcta;
+            
+            if (selectedOptionIndex === correctAnswer) {
+                score++;
+            }
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < triviaData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            scoreReport.innerText = `Acertaste ${score} de ${triviaData.length} preguntas.`;
+        }
+
+        function reiniciarTrivia() {
+            startQuiz();
+        }
+
+        window.onload = startQuiz;
+    </script>
+</body>
+</html>
